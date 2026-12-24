@@ -1,7 +1,14 @@
+import helpers.DataGenerator;
+import helpers.ResultAnalyser;
+import helpers.ScriptRunner;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
 public class TestScenario {
     private final DataGenerator dataGenerator = new DataGenerator();
-    private final ScriptRunner scriptRunner = new ScriptRunner();
-    private final ResultAnalyzer resultAnalyzer = new ResultAnalyzer();
+    private final ScriptRunner scriptRunner = new ScriptRunner(dataGenerator.directory());
+    private ResultAnalyser resultAnalyser;
 
     // given - подготовка данных
     public TestScenario given() {
@@ -37,17 +44,19 @@ public class TestScenario {
 
     // then - проверка результата
     public TestScenario then() {
-        System.out.println("Checking results");
+        resultAnalyser = new ResultAnalyser(dataGenerator.directory());
         return this;
     }
 
     public TestScenario containsRecord(String user, String month, double averageAmount) {
-        resultAnalyzer.containsRecord(user, month, averageAmount);
+        assertEquals(0, scriptRunner.getExitCode(), scriptRunner.getErrorMessage());
+        resultAnalyser.containsRecord(user, month, averageAmount);
         return this;
     }
 
     public TestScenario containsError(String error) {
-        resultAnalyzer.containsError(error);
+        assertNotEquals(0, scriptRunner.getExitCode());
+        assertEquals(error, scriptRunner.getErrorMessage());
         return this;
     }
 }

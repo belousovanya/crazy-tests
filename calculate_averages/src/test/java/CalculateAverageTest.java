@@ -6,6 +6,7 @@ public class CalculateAverageTest {
     public void calculatingAverageWithTwoUsersAndOneRecordWorksCorrectly() {
         new TestScenario()
                 .given()
+                .generateRecords(0)
                 .withRecord("user1", "2025-01-01", "transport", 800.0)
                 .withRecord("user2", "2025-01-02", "food", 100.0)
                 .when()
@@ -19,11 +20,12 @@ public class CalculateAverageTest {
     public void calculatingAverageWithInvalidDateLeadsToInvalidDateError() {
         new TestScenario()
                 .given()
+                .generateRecords(0)
                 .withRecord("user1", "invalid-date", "transport", 800.0)
                 .when()
                 .executeScript()
                 .then()
-                .containsError("Обнаружена неверная дата. Завершаем.");
+                .containsError("❌ Обнаружена неверная дата. Завершаем.");
     }
 
     @Test
