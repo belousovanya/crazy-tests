@@ -28,6 +28,11 @@ public class ResultAnalyser {
         }
     }
 
+    public void checkNotEmpty() {
+        records = readRecords();
+        assertFalse(records.isEmpty(), "Нет результатов в averages.csv");
+    }
+
     public void containsRecord(String user, String month, double averageAmount) {
         if (records == null) {
             records = readRecords();
