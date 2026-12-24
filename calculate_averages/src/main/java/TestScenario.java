@@ -1,7 +1,25 @@
+import helpers.DataGenerator;
+import helpers.ResultAnalyser;
+import helpers.ScriptRunner;
+
+import java.nio.file.Path;
+import java.time.Duration;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
 public class TestScenario {
-    private final DataGenerator dataGenerator = new DataGenerator();
-    private final ScriptRunner scriptRunner = new ScriptRunner();
-    private final ResultAnalyzer resultAnalyzer = new ResultAnalyzer();
+    private final DataGenerator dataGenerator;
+    private final ScriptRunner scriptRunner;
+    private final Path directory;
+    private ResultAnalyser resultAnalyser;
+
+    public TestScenario(Path directory) {
+        this.directory = directory;
+        dataGenerator = new DataGenerator(directory);
+        scriptRunner = new ScriptRunner(directory);
+    }
 
     // given - подготовка данных
     public TestScenario given() {
@@ -12,6 +30,13 @@ public class TestScenario {
     public TestScenario generateRecords(int number) {
         dataGenerator.generateRecords(number);
         return this;
+    }
+
+    public TestScenario generateFileWithLines(int totalLines) {
+        if (totalLines < 1) {
+            throw new IllegalArgumentException("CSV должен содержать заголовок");
+        }
+        return generateRecords(totalLines - 1);
     }
 
     public TestScenario withRecord(String user, String date, String category, double amount) {
@@ -37,17 +62,29 @@ public class TestScenario {
 
     // then - проверка результата
     public TestScenario then() {
-        System.out.println("Checking results");
+        resultAnalyser = new ResultAnalyser(directory);
         return this;
     }
 
     public TestScenario containsRecord(String user, String month, double averageAmount) {
-        resultAnalyzer.containsRecord(user, month, averageAmount);
+        assertEquals(0, scriptRunner.getExitCode(), scriptRunner.getErrorMessage());
+        resultAnalyser.containsRecord(user, month, averageAmount);
+        return this;
+    }
+
+    public TestScenario executedWithinSeconds(int seconds) {
+        assertEquals(0, scriptRunner.getExitCode(), scriptRunner.getErrorMessage());
+        Duration elapsed = scriptRunner.executionTime();
+        System.out.println("Время работы скрипта " + elapsed.toMillis() + " мс при лимите " + seconds + " с");
+        assertTrue(elapsed.compareTo(Duration.ofSeconds(seconds)) <= 0,
+                "Лимит " + seconds + " с, фактически " + elapsed.toMillis() + " мс");
+        resultAnalyser.checkNotEmpty();
         return this;
     }
 
     public TestScenario containsError(String error) {
-        resultAnalyzer.containsError(error);
+        assertNotEquals(0, scriptRunner.getExitCode());
+        assertEquals(error, scriptRunner.getErrorMessage());
         return this;
     }
 }
