@@ -1,10 +1,15 @@
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 public class CalculateAverageTest {
+    @TempDir
+    Path directory;
 
     @Test
     public void calculatingAverageWithTwoUsersAndOneRecordWorksCorrectly() {
-        new TestScenario()
+        new TestScenario(directory)
                 .given()
                 .withRecord("user1", "2025-01-01", "transport", 800.0)
                 .withRecord("user2", "2025-01-02", "food", 100.0)
@@ -17,7 +22,7 @@ public class CalculateAverageTest {
 
     @Test
     public void calculatingAverageWithInvalidDateLeadsToInvalidDateError() {
-        new TestScenario()
+        new TestScenario(directory)
                 .given()
                 .withRecord("user1", "invalid-date", "transport", 800.0)
                 .when()
@@ -30,12 +35,44 @@ public class CalculateAverageTest {
     public void calculatingAverageWithNonExistingFileLeadsToFileNotFoundError() {
         String nonExistingFile = "non-existing-file.csv";
 
-        new TestScenario()
+        new TestScenario(directory)
                 .given()
-                .generateRecords(1)
                 .when()
                 .executeScript(nonExistingFile)
                 .then()
                 .containsError("Файл не найден: " + nonExistingFile);
+    }
+
+    @Test
+    public void calculatingAverageFor10ThousandRecordsTakesNoMoreThan1Second() {
+        new TestScenario(directory)
+                .given()
+                .generateRecords(10_000)
+                .when()
+                .executeScript()
+                .then()
+                .executedWithinSeconds(1);
+    }
+
+    @Test
+    public void calculatingAverageFor100ThousandRecordsTakesNoMoreThan5Seconds() {
+        new TestScenario(directory)
+                .given()
+                .generateRecords(100_000)
+                .when()
+                .executeScript()
+                .then()
+                .executedWithinSeconds(5);
+    }
+
+    @Test
+    public void calculatingAverageFor1MillionRecordsTakesNoMoreThan20Seconds() {
+        new TestScenario(directory)
+                .given()
+                .generateRecords(1_000_000)
+                .when()
+                .executeScript()
+                .then()
+                .executedWithinSeconds(20);
     }
 }
