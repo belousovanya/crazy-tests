@@ -1,7 +1,15 @@
+import java.nio.file.Path;
+
 public class TestScenario {
-    private final DataGenerator dataGenerator = new DataGenerator();
-    private final ScriptRunner scriptRunner = new ScriptRunner();
-    private final ResultAnalyzer resultAnalyzer = new ResultAnalyzer();
+    private final DataGenerator dataGenerator;
+    private final ScriptRunner scriptRunner;
+    private final ResultAnalyzer resultAnalyzer;
+
+    public TestScenario(Path directory) {
+        dataGenerator = new DataGenerator(directory);
+        scriptRunner = new ScriptRunner(directory);
+        resultAnalyzer = new ResultAnalyzer(scriptRunner);
+    }
 
     // given - подготовка данных
     public TestScenario given() {
@@ -48,6 +56,11 @@ public class TestScenario {
 
     public TestScenario containsError(String error) {
         resultAnalyzer.containsError(error);
+        return this;
+    }
+
+    public TestScenario executedWithinSeconds(int maxSeconds) {
+        resultAnalyzer.executedWithinSeconds(maxSeconds);
         return this;
     }
 }

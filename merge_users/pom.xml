@@ -15,11 +15,17 @@
     </properties>
 
     <dependencies>
-        <!-- Без scope test: проверки (assert) будут и в классах фреймворка из src/main/java -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.10.1</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>5.11.4</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
